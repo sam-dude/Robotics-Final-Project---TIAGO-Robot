@@ -227,7 +227,7 @@ tree = Sequence("Main", children=[
         # move back
         MoveRobotStraightBackward("Move Robot Backward", blackboard, 0.15),
         # plan and navigate to Table
-        Planning("Plan to Table", blackboard, (0.32, -0.77)),
+        Planning("Plan to Table", blackboard, (0.32, -0.73)),
         Navigation("Move to Table", blackboard, "negative"),
         # probably rotate in place
         RotateRobotInPlace("Rotate Robot in place", blackboard),
@@ -272,7 +272,7 @@ tree = Sequence("Main", children=[
         # move back
         MoveRobotStraightBackward("Move Robot Backward", blackboard, 0.28),
         # plan and navigate to Table
-        Planning("Plan to Table", blackboard, (0.32, -0.77)),
+        Planning("Plan to Table", blackboard, (0.32, -0.74)),
         Navigation("Move to Table", blackboard, "negative"),
         # probably rotate in place
         RotateRobotInPlace("Rotate Robot in place", blackboard),

@@ -288,7 +288,7 @@ class IkandMOveRobot(py_trees.behaviour.Behaviour):
 
                 if objects_picked == 2:
                     x = fourth_col[0] - 0.2
-                    y = fourth_col[1] + 0.1
+                    y = fourth_col[1] + 0.12
                     z = fourth_col[2]
 
                 # if we want to lift the object up we need to change the target

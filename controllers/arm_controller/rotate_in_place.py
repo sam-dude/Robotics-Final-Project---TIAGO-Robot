@@ -97,11 +97,11 @@ class RotateRobotInPlace(py_trees.behaviour.Behaviour):
         # print(f"Theta at reached: {theta_at_reached}")
 
         # first quadrant 0 < theta <  π/2
-        if theta_at_reached > 0.06 and theta_at_reached < np.pi / 2 :
+        if theta_at_reached > 0.06 and theta_at_reached < np.pi / 2 + 0.1:
             # print(f"Theta at reached: {theta_at_reached}, Quadrant 1")
             # turn clockwise towards 0
             leftSpeed  = turn_speed
-            rightSpeed =  -turn_speed -0.02
+            rightSpeed =  -turn_speed -0.03
             self.leftMotor.setVelocity(leftSpeed)
             self.rightMotor.setVelocity(rightSpeed)
             if theta < 0.06:

@@ -156,17 +156,17 @@ class IkandMOveRobot(py_trees.behaviour.Behaviour):
         initial_position = [0,0,0,0] + [m.getPositionSensor().getValue() for m in self.motors] + [0,0,0,0]
         
         # Calculate IK
-        ikResults = self.my_chain.inverse_kinematics(offset_target, initial_position=initial_position,  target_orientation = [0,0,1], orientation_mode="X")
+        ikResults = self.my_chain.inverse_kinematics(offset_target, initial_position=initial_position,  target_orientation = [0,0,1], orientation_mode="Y")
 
         # try smooth movement
         start = self.my_chain.forward_kinematics(initial_position)
-        target_orientation_mat = geometry.(target_orientation)
-        end = geometry.to_transformation_matrix(offset_target, target_orientation_mat)
-        print(f"Start: {start}. End: {end}")
-        frames = geometry.interpolate_frames(start, end, n_steps=50)
+        # target_orientation_mat = geometry.to_transformation_matrix(target_orientation)
+        # end = geometry.to_transformation_matrix(offset_target, target_orientation_mat)
+        # print(f"Start: {start}. End: {end}")
+        # frames = geometry.interpolate_frames(start, end, n_steps=50)
 
         # calculate using trajectory
-        trajectory = self.my_chain.inverse_kinematics_trajectory_frame(frames, initial_position=initial_position, orientation_mode="all")
+        # trajectory = self.my_chain.inverse_kinematics_trajectory_frame(frames, initial_position=initial_position, orientation_mode="all")
 
         # let's try to revert back to old Ikresults
         return ikResults
@@ -271,9 +271,25 @@ class IkandMOveRobot(py_trees.behaviour.Behaviour):
                 T_0_O = self.object_matrices[matrix_key]
                 fourth_col = T_0_O[:, 3]
                 # we might need to displace x displace by the factor of the object itself
-                x = fourth_col[0] - 0.2
-                y = fourth_col[1] + 0.06
-                z = fourth_col[2]
+                # retrieve number of object picked from blackboard
+                objects_picked = self.blackboard.read("objects_picked")
+                # this works well for object 1
+                if objects_picked == 0:
+                    x = fourth_col[0] - 0.2
+                    y = fourth_col[1] + 0.06
+                    z = fourth_col[2]
+
+                # let's try for Jar Jam <- this works for Jar Jam
+                # these offsets are tuned to work, not really advisable in real life
+                if objects_picked == 1:
+                    x = fourth_col[0] - 0.2
+                    y = fourth_col[1] + 0.165
+                    z = fourth_col[2]
+
+                if objects_picked == 2:
+                    x = fourth_col[0] - 0.2
+                    y = fourth_col[1] + 0.1
+                    z = fourth_col[2]
 
                 # if we want to lift the object up we need to change the target
                 if self.behaviour == "lifting":
@@ -312,24 +328,31 @@ class IkandMOveRobot(py_trees.behaviour.Behaviour):
         # print(f" Target used for placement: {target}")
         # Trying to make the IK run once
         if not self.has_run_ik:
-            self.ikResultsTrajectory = self.calculateIk(target)
+            # self.ikResultsTrajectory = self.calculateIk(target)
+            self.ikResults = self.calculateIk(target)
             self.has_run_ik = True
 
-        # Exit Condition
-        if self.has_run_ik and self.ikResultsTrajectory.any():
-            if self.traj_index == len(self.ikResultsTrajectory):
-                print("Arm at Lifted Position, Exiting...") if self.behaviour == "lifting" else print("Arm at Position, Exiting...")
-                # save the object position to blackboard to do further IK to move arm to object
-                self.blackboard.write("last_object_position", [target[0] + 0.2, target[1] - 0.60, target[2]])
-                # print(f" Target stored at IK: {[target[0] + 0.2, target[1] - 0.60, target[2]]}")
-                return py_trees.common.Status.SUCCESS
-            joints = self.ikResultsTrajectory[self.traj_index]  # one row per frame
-            # robot.move_to(joints)
-            self.moveArmToTarget(joints)
-            if self.checkArmAtPosition(joints, cutoff=0.0005):
-                self.traj_index += 1
+        # # Exit Condition
+        # if self.has_run_ik and self.ikResultsTrajectory.any():
+        #     if self.traj_index == len(self.ikResultsTrajectory):
+        #         print("Arm at Lifted Position, Exiting...") if self.behaviour == "lifting" else print("Arm at Position, Exiting...")
+        #         # save the object position to blackboard to do further IK to move arm to object
+        #         self.blackboard.write("last_object_position", [target[0] + 0.2, target[1] - 0.60, target[2]])
+        #         # print(f" Target stored at IK: {[target[0] + 0.2, target[1] - 0.60, target[2]]}")
+        #         return py_trees.common.Status.SUCCESS
+        #     joints = self.ikResultsTrajectory[self.traj_index]  # one row per frame
+        #     # robot.move_to(joints)
+        #     self.moveArmToTarget(joints)
+        #     if self.checkArmAtPosition(joints, cutoff=0.0005):
+        #         self.traj_index += 1
 
         # let's try to revert back to old Ikresults
+        if self.has_run_ik and self.ikResults.any():
+            # robot.move_to(joints)
+            self.moveArmToTarget(self.ikResults)
+            if self.checkArmAtPosition(self.ikResults, cutoff=0.0005):
+                print("Arm at Lifted Position, Exiting...") if self.behaviour == "lifting" else print("Arm at Position, Exiting...")
+                return py_trees.common.Status.SUCCESS
            
 
         return py_trees.common.Status.RUNNING

@@ -255,8 +255,13 @@ class MoveRobotStraightForward(py_trees.behaviour.Behaviour):
         distance_covered = np.sqrt((xw - self.init_xw)**2 + (yw - self.init_yw)**2)
 
         # move robot at constance speed
-        self.leftMotor.setVelocity(1.0)
-        self.rightMotor.setVelocity(1.0)
+        self.leftMotor.setVelocity(0.8)
+        self.rightMotor.setVelocity(0.8)
+
+        # read wheels velocity
+        # vL = self.leftMotor.getVelocity()
+        # rL = self.rightMotor.getVelocity()
+        # print(f"[Debug Move Forward]: vLeft: {vL}, vRight: {rL}")
 
         if distance_covered > self.dist:
             self.leftMotor.setVelocity(0.0)

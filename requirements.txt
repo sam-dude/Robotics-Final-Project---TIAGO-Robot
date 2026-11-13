@@ -1,0 +1,6 @@
+numpy
+scipy
+matplotlib
+py_trees
+pydot
+ikpy>=4.3.0

@@ -130,18 +130,8 @@ blackboard.write("last_object_position", last_object_position)
 
 # while object is less than 3
 
-# compute the inverse kinematics:
-# or check if robot base is close to the reach of the object, if not move the robot closer by planning a waypoint subtracting the robot arm lenght
-# then compute inverse kinematics,
-# pass inverse kinematic into the ARM joint, it has to be decomposed into MoveRobot executable joint
-# taking into consideration the height control too. Check if robot need to go up
-
-# once object is picked, 
-# execute move to table (coords will be specified)
-# execute place on table maybe with some control
-
-# then go back to top, while Object not in view, move to kitchen side with jars. once jars detected, keep traking
-#
+# trying to fine tune the target coords for the pick ups
+# it seems the world dynamics changes as the webots world reloads
 
 class UpdateNumObjectsPicked(py_trees.behaviour.Behaviour):
     def __init__(self, name: str, blackboard: object):
@@ -184,10 +174,13 @@ tree = Sequence("Main", children=[
         MoveRobotStraightBackward("Move Robot Backward", blackboard, 0.16),
         # plan and navigate to Table
         # Planning("Plan to Table", blackboard, (0.12, -0.848)),
-        Planning("Plan to Table", blackboard, (0.45, -0.75)),
+        Planning("Plan to Table", blackboard, (0.44, -0.74)),
+        Navigation("Move to Table", blackboard, "align"),
+        # then plan directly adjacent to 
+         Planning("Plan to Table", blackboard, (0.30, -0.74)),
         Navigation("Move to Table", blackboard, "align"),
         # probably rotate in place
-        RotateRobotInPlace("Rotate Robot in place", blackboard),
+        # RotateRobotInPlace("Rotate Robot in place", blackboard),
         # complete pcik and place by opening gripper
         MoveRobot("Lower Torso", blackboard, JC["LowerTorso"]),
         MoveRobot("openGripper", blackboard, JC["openGripper"]),
@@ -208,6 +201,7 @@ tree = Sequence("Main", children=[
         
         Planning("Plan to Sink", blackboard, (0.30, 0.43)),
         Navigation("Move to Sink", blackboard),
+        # instead can we plan and move
         RotateRobotInPlace("Rotate Robot in place", blackboard),
         # then retarget the robot to match the object in a straight line so that the robot can move straight to grab it
  
@@ -216,18 +210,18 @@ tree = Sequence("Main", children=[
         # move the robot forward
         MoveRobotStraightBackward("Move Robot Backward", blackboard, 0.1),
         SeeAndAlignRobot("Align Robot to Object", blackboard),
-        MoveRobotStraightForward("Move Robot forward", blackboard, 0.1),
+        # MoveRobotStraightForward("Move Robot forward", blackboard, 0.1),
         IkandMOveRobot("Move Arm to Close To Target", blackboard, None),
         
-        MoveRobotStraightForward("Move Robot forward", blackboard, 0.12),
+        MoveRobotStraightForward("Move Robot forward", blackboard, 0.14),
         # MoveArmToTarget("Move Arm to Target", blackboard),
         MoveRobot("closeGripper", blackboard, JC["closeGripper"]),
         # we might need to lift up a bit
         IkandMOveRobot("Move Arm to Close To Target", blackboard, "lifting"),
         # move back
-        MoveRobotStraightBackward("Move Robot Backward", blackboard, 0.15),
+        MoveRobotStraightBackward("Move Robot Backward", blackboard, 0.3),
         # plan and navigate to Table
-        Planning("Plan to Table", blackboard, (0.32, -0.73)),
+        Planning("Plan to Table", blackboard, (0.33, -0.73)),
         Navigation("Move to Table", blackboard, "negative"),
         # probably rotate in place
         RotateRobotInPlace("Rotate Robot in place", blackboard),
@@ -264,7 +258,7 @@ tree = Sequence("Main", children=[
         MoveRobotStraightForward("Move Robot forward", blackboard, 0.1),
         IkandMOveRobot("Move Arm to Close To Target", blackboard, None),
         
-        MoveRobotStraightForward("Move Robot forward", blackboard, 0.18),
+        MoveRobotStraightForward("Move Robot forward", blackboard, 0.19),
         # MoveArmToTarget("Move Arm to Target", blackboard),
         MoveRobot("closeGripper", blackboard, JC["closeGripper"]),
         # we might need to lift up a bit

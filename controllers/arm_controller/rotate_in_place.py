@@ -61,6 +61,9 @@ class RotateRobotInPlace(py_trees.behaviour.Behaviour):
         self.compass = self.robot.getDevice("compass")
         self.compass.enable(self.timestep)
 
+        self.gps = self.robot.getDevice('gps')
+        self.gps.enable(self.timestep)
+
         self.leftMotor = self.robot.getDevice("wheel_left_joint")
         self.rightMotor = self.robot.getDevice("wheel_right_joint")
         self.leftMotor.setPosition(float('inf'))
@@ -89,19 +92,27 @@ class RotateRobotInPlace(py_trees.behaviour.Behaviour):
         # constants
         p1 = 1.5
         p2 = 3.5
+        lidar_x = 0.202
+
+        gps_x, gps_y = self.gps.getValues()[0], self.gps.getValues()[1]
         c = self.compass.getValues()
+        # theta is probably displaced hence the not turn in place, since this compass is shifted forward
         theta = np.arctan2(c[0], c[1])
+
+        xw = gps_x - lidar_x * np.cos(theta)
+        yw = gps_y - lidar_x * np.sin(theta)
+
         theta_at_reached = self.blackboard.read("theta_at_reached")
         alpha = np.arctan2(np.sin(theta), np.cos(theta))
         turn_speed = max(min(p1 * alpha, 1.5), -1.5)
         # print(f"Theta at reached: {theta_at_reached}")
 
         # first quadrant 0 < theta <  π/2
-        if theta_at_reached > 0.06 and theta_at_reached < np.pi / 2 + 0.1:
+        if theta_at_reached > 0.06 and theta_at_reached < np.pi / 2 + 0.2:
             # print(f"Theta at reached: {theta_at_reached}, Quadrant 1")
             # turn clockwise towards 0
-            leftSpeed  = turn_speed
-            rightSpeed =  -turn_speed -0.03
+            leftSpeed  = 0.6
+            rightSpeed =  -0.62
             self.leftMotor.setVelocity(leftSpeed)
             self.rightMotor.setVelocity(rightSpeed)
             if theta < 0.06:
@@ -152,3 +163,6 @@ class RotateRobotInPlace(py_trees.behaviour.Behaviour):
 
 
         return py_trees.common.Status.RUNNING
+
+
+# what if we plan forward simply

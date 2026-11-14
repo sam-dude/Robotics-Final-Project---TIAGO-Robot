@@ -72,8 +72,8 @@ class Navigation(py_trees.behaviour.Behaviour):
         if self.marker:
             self.marker.setSFVec3f([target_x, target_y, 0.05])
 
-        rho   = np.sqrt((xw - self.WP[self.index][0])**2 + (yw - self.WP[self.index][1])**2)
-        alpha = np.arctan2(self.WP[self.index][1] - yw, self.WP[self.index][0] - xw) - theta
+        rho   = np.sqrt((xw - target_x)**2 + (yw - target_y)**2)
+        alpha = np.arctan2(target_y - yw, target_x - xw) - theta
         alpha = np.arctan2(np.sin(alpha), np.cos(alpha))
 
         if rho < reach_dist:

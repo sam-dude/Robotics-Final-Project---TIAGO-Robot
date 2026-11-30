@@ -12,6 +12,9 @@ from see_and_align import SeeAndAlignRobot
 from move_robot_forward import MoveRobotStraightForward
 from move_robot_backward import MoveRobotStraightBackward
 from rotate_in_place import RotateRobotInPlace
+from plan_to_degree import PlanToDegree
+from plan_to_front import PlanToFrontByDegree
+from navigation_rot import NavigationWithRotStop
 from py_trees.composites import Sequence, Parallel, Selector
 
 
@@ -66,6 +69,7 @@ robot_sensors = {
 JC = { 
     'LiftTorso': {'torso_lift_joint' : 0.22},
     'LowerTorso': {'torso_lift_joint' : 0.1},
+    'LowererTorso': {'torso_lift_joint' : 0.0},
     'positionArmToFront': {
         'arm_1_joint': 1.7,
         'arm_2_joint': 0.2,
@@ -152,7 +156,7 @@ class UpdateNumObjectsPicked(py_trees.behaviour.Behaviour):
             return py_trees.common.Status.FAILURE
 
 tree = Sequence("Main", children=[
-    Sequence("Find Jar", children=[
+    Sequence("Jar 1", children=[
         Parallel("Configure the robot to initial position", children=[
             MoveRobot("Move Torso", blackboard, JC["LiftTorso"]),
             MoveRobot("Open Gripper", blackboard, JC["openGripper"]),
@@ -165,7 +169,7 @@ tree = Sequence("Main", children=[
         # if possible to use planning algorithm directly, by feeding an automatically generated coordinate.
         IkandMOveRobot("Move Arm to Close To Target", blackboard, None),
         # move the robot forward
-        MoveRobotStraightForward("Move Robot forward", blackboard, 0.1),
+        MoveRobotStraightForward("Move Robot forward", blackboard, 0.11),
         # MoveArmToTarget("Move Arm to Target", blackboard),
         MoveRobot("closeGripper", blackboard, JC["closeGripper"]),
         # we might need to lift up a bit
@@ -176,9 +180,10 @@ tree = Sequence("Main", children=[
         # Planning("Plan to Table", blackboard, (0.12, -0.848)),
         Planning("Plan to Table", blackboard, (0.44, -0.74)),
         Navigation("Move to Table", blackboard, "align"),
-        # then plan directly adjacent to 
-         Planning("Plan to Table", blackboard, (0.30, -0.74)),
-        Navigation("Move to Table", blackboard, "align"),
+        # then plan directly adjacent to. account for robot radius
+        # what if we automatically target the width of the robot
+        Planning("Plan to Closer Table", blackboard, (0.20, -1.0)),
+        Navigation("Move to Closer Table", blackboard, "align"),
         # probably rotate in place
         # RotateRobotInPlace("Rotate Robot in place", blackboard),
         # complete pcik and place by opening gripper
@@ -190,7 +195,7 @@ tree = Sequence("Main", children=[
     #---------- Yayyy! it works. a complete pick and place ------------#
     #----------        STAGE 2 - pick second jar           ------------#
     #----------        Honey Jar                           ------------#
-    Sequence("Find Jar", children=[
+    Sequence("Jar 2", children=[
         # IkandMOveRobot("Move Arm to Close To Target", blackboard, None, robot_arm_to_self),
         Parallel("Configure the robot to initial position", children=[
             MoveRobot("Move Torso", blackboard, JC["LiftTorso"]),
@@ -199,21 +204,38 @@ tree = Sequence("Main", children=[
             MoveRobot("Move Arm to up", blackboard, JC['moveArmUp']),
         ], policy=py_trees.common.ParallelPolicy.SuccessOnAll()),
         
-        Planning("Plan to Sink", blackboard, (0.30, 0.43)),
+        Planning("Plan to Sink", blackboard, (0.52, 0.53)),
         Navigation("Move to Sink", blackboard),
+        # Planning("Plan Closer to Sink", blackboard, (0.49, 0.79)),
+        # Navigation("Move Closer to Sink", blackboard),
+        
+        # try plan to degree instead, then terminates navigation at degree
+        
+        PlanToDegree("Rotate Towards Sink", blackboard, 0),
+        NavigationWithRotStop("Move after Rotate Towards Sink", blackboard, 0),
+        
         # instead can we plan and move
-        RotateRobotInPlace("Rotate Robot in place", blackboard),
+        # RotateRobotInPlace("Rotate Robot in place", blackboard),
         # then retarget the robot to match the object in a straight line so that the robot can move straight to grab it
  
         # if possible to use planning algorithm directly, by feeding an automatically generated coordinate.
         
         # move the robot forward
-        MoveRobotStraightBackward("Move Robot Backward", blackboard, 0.1),
-        SeeAndAlignRobot("Align Robot to Object", blackboard),
-        # MoveRobotStraightForward("Move Robot forward", blackboard, 0.1),
-        IkandMOveRobot("Move Arm to Close To Target", blackboard, None),
+        MoveRobotStraightBackward("Move Robot Backward", blackboard, 0.2),
         
-        MoveRobotStraightForward("Move Robot forward", blackboard, 0.14),
+        # MoveRobotStraightForward("Move Robot forward", blackboard, 0.1),
+        # SeeAndAlignRobot("Align Robot to Object", blackboard),
+
+        IkandMOveRobot("Move Arm to Close To Target", blackboard, None),
+
+        # we can plan directly in front so that the arm can move towards the object
+        # like we did in PlanToDegree
+        # notice we use the theta for the Rotate Towards Sink node
+        PlanToFrontByDegree("Move Robot forward", blackboard, 0, 0.25),
+        Navigation("Move Robot forward", blackboard),
+        
+        # MoveRobotStraightForward("Move Robot forward", blackboard, 0.14),
+
         # MoveArmToTarget("Move Arm to Target", blackboard),
         MoveRobot("closeGripper", blackboard, JC["closeGripper"]),
         # we might need to lift up a bit
@@ -234,9 +256,9 @@ tree = Sequence("Main", children=[
     #---------- Yayyy! it works. a complete pick and place ------------#
     #----------        STAGE 3 - pick second jar           ------------#
     #----------        Jar Jam                             ------------#
-    Sequence("Find Jar", children=[
+    Sequence("Jar 3", children=[
         # move back a bit
-        MoveRobotStraightBackward("Move Robot Backward", blackboard, 0.15),
+        MoveRobotStraightBackward("Move Robot Backward", blackboard, 0.21),
         # IkandMOveRobot("Move Arm to Close To Target", blackboard, None, robot_arm_to_self),
         Parallel("Configure the robot to initial position", children=[
             MoveRobot("Move Torso", blackboard, JC["LiftTorso"]),
@@ -245,9 +267,11 @@ tree = Sequence("Main", children=[
             MoveRobot("Move Arm to up", blackboard, JC['moveArmUp']),
         ], policy=py_trees.common.ParallelPolicy.SuccessOnAll()),
         
-        Planning("Plan to Sink", blackboard, (0.30, 0.30)),
+        Planning("Plan to Sink", blackboard, (0.35, 0.30)),
         Navigation("Move to Sink", blackboard),
-        RotateRobotInPlace("Rotate Robot in place", blackboard),
+        # rotate towards sink
+        PlanToDegree("Rotate Towards Sink", blackboard, 0),
+        NavigationWithRotStop("Move after Rotate Towards Sink", blackboard, 0),
         # then retarget the robot to match the object in a straight line so that the robot can move straight to grab it
  
         # if possible to use planning algorithm directly, by feeding an automatically generated coordinate.
@@ -255,10 +279,10 @@ tree = Sequence("Main", children=[
         # move the robot forward
         MoveRobotStraightBackward("Move Robot Backward", blackboard, 0.1),
         # SeeAndAlignRobot("Align Robot to Object", blackboard),
-        MoveRobotStraightForward("Move Robot forward", blackboard, 0.1),
+        MoveRobotStraightForward("Move Robot forward", blackboard, 0.15),
         IkandMOveRobot("Move Arm to Close To Target", blackboard, None),
         
-        MoveRobotStraightForward("Move Robot forward", blackboard, 0.19),
+        MoveRobotStraightForward("Move Robot forward", blackboard, 0.23),
         # MoveArmToTarget("Move Arm to Target", blackboard),
         MoveRobot("closeGripper", blackboard, JC["closeGripper"]),
         # we might need to lift up a bit
@@ -271,7 +295,7 @@ tree = Sequence("Main", children=[
         # probably rotate in place
         RotateRobotInPlace("Rotate Robot in place", blackboard),
         # complete pcik and place by opening gripper
-        MoveRobot("Lower Torso", blackboard, JC["LowerTorso"]),
+        MoveRobot("Lower Torso", blackboard, JC["LowererTorso"]),
         MoveRobot("openGripper", blackboard, JC["openGripper"]),
         MoveRobot("Move Torso", blackboard, JC["LiftTorso"]),
         UpdateNumObjectsPicked("Update Objected Picked", blackboard)
@@ -280,8 +304,6 @@ tree = Sequence("Main", children=[
 
 while robot.step(timestep) != -1:
     tree.tick_once()
-    
-   
 
     if tree.status == py_trees.common.Status.SUCCESS:
         print("[tiago_controller] Behavior tree completed successfully!")

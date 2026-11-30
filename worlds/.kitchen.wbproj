@@ -7,6 +7,6 @@ centralWidgetVisible: 1
 orthographicViewHeight: 1
 textFiles: 1 "controllers/tiago_controller/tiago_controller.py" "controllers/arm_controller/arm_controller.py"
 consoles: Console:All:All
-renderingDevicePerspectives: TIAGo:Astra depth;0;0.303044;0.658031;0
+renderingDevicePerspectives: TIAGo:Astra depth;0;0.266176;0.658031;0
 renderingDevicePerspectives: TIAGo:camera;1;0.570313;0;0
 renderingDevicePerspectives: TIAGo:display;0;1;0;0

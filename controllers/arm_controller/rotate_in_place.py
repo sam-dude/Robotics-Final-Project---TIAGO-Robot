@@ -92,15 +92,14 @@ class RotateRobotInPlace(py_trees.behaviour.Behaviour):
         # constants
         p1 = 1.5
         p2 = 3.5
-        lidar_x = 0.202
 
         gps_x, gps_y = self.gps.getValues()[0], self.gps.getValues()[1]
         c = self.compass.getValues()
         # theta is probably displaced hence the not turn in place, since this compass is shifted forward
         theta = np.arctan2(c[0], c[1])
 
-        xw = gps_x - lidar_x * np.cos(theta)
-        yw = gps_y - lidar_x * np.sin(theta)
+        xw = gps_x 
+        yw = gps_y
 
         theta_at_reached = self.blackboard.read("theta_at_reached")
         alpha = np.arctan2(np.sin(theta), np.cos(theta))
@@ -122,7 +121,7 @@ class RotateRobotInPlace(py_trees.behaviour.Behaviour):
                 return py_trees.common.Status.SUCCESS
         # second quadrant 0 > theta > - π/2
         elif theta_at_reached < -0.06 and theta_at_reached > -np.pi / 2:
-            print(f"Theta at reached: {theta_at_reached}, Quadrant 2")
+            # print(f"Theta at reached: {theta_at_reached}, Quadrant 2")
             # turn anti-clockwise towards 0
             leftSpeed  = -turn_speed
             rightSpeed =  turn_speed

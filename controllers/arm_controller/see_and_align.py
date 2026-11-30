@@ -229,7 +229,7 @@ class SeeAndAlignRobot(py_trees.behaviour.Behaviour):
         self.leftMotor.setVelocity(leftSpeed)
         self.rightMotor.setVelocity(rightSpeed)
 
-        if abs(theta) < 0.008:
+        if abs(theta) < 0.01:
             self.leftMotor.setVelocity(0.0)
             self.rightMotor.setVelocity(0.0)
             print("[See And ALigned] Goal reached successfully!")

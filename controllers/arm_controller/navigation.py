@@ -36,6 +36,15 @@ class Navigation(py_trees.behaviour.Behaviour):
         self.logger.debug(" %s [Navigation::initialise()]" % self.name)
         self.WP=self.blackboard.read("waypoints")
 
+    def delay(self, time):
+        '''delays by time (seconds)'''
+        now_time = self.robot.getTime()
+        target_time = self.robot.getTime()+time
+        while target_time-now_time>0:
+            now_time = self.robot.getTime()
+
+            self.robot.step(self.timestep)
+
     def update(self):
         self.logger.debug(" %s [Navigation::update()]" % self.name)
         self.reached = False
@@ -90,6 +99,7 @@ class Navigation(py_trees.behaviour.Behaviour):
                 self.rightMotor.setVelocity(0.0)
 
                 print("[follow_path] Goal reached successfully!")
+                self.delay(1)
                 return py_trees.common.Status.SUCCESS
                 
 

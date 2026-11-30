@@ -102,6 +102,7 @@ class MoveRobot(py_trees.behaviour.Behaviour):
                 # r_finger_current_pos = self.encoders['gripper_left_finger_joint'].getValue()
                 # self.joints['gripper_left_finger_joint'].setPosition(r_finger_current_pos)
                 print(f"{self.name} is reached")
+                self.delay(2)
                 return py_trees.common.Status.SUCCESS
 
         for joint_name in self.joint_coords:

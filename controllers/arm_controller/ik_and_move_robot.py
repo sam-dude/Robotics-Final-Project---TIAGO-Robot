@@ -283,12 +283,12 @@ class IkandMOveRobot(py_trees.behaviour.Behaviour):
                 # these offsets are tuned to work, not really advisable in real life
                 if objects_picked == 1:
                     x = fourth_col[0] - 0.2
-                    y = fourth_col[1] + 0.08
+                    y = fourth_col[1] - 0.15
                     z = fourth_col[2]
 
                 if objects_picked == 2:
                     x = fourth_col[0] - 0.2
-                    y = fourth_col[1] + 0.16
+                    y = fourth_col[1] + 0.07
                     z = fourth_col[2]
 
                 # if we want to lift the object up we need to change the target
